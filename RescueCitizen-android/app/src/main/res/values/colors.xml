@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- ResQ Brand -->
+    <color name="resq_primary">#0057D9</color>        <!-- strong blue -->
+    <color name="resq_primary_dark">#003A91</color>
+    <color name="resq_accent">#00B7FF</color>         <!-- cyan (ring vibe) -->
+
+    <!-- Background / Surface -->
+    <color name="resq_bg_light">#FFFFFFFF</color>
+    <color name="resq_surface_light">#FFF5F7FA</color>
+    <color name="resq_text_light">#FF111827</color>
+
+    <color name="resq_bg_dark">#FF0B1220</color>
+    <color name="resq_surface_dark">#FF111A2E</color>
+    <color name="resq_text_dark">#FFE5E7EB</color>
+
+    <!-- Markers (your existing concept) -->
+    <color name="resq_marker_red">#FFD32F2F</color>
+    <color name="resq_marker_orange">#FFFF8F00</color>
+    <color name="resq_marker_yellow">#FFFBC02D</color>
+
+    <!-- IMPORTANT: Alert panel stays red (don’t theme it) -->
+    <!-- You already use @android:color/holo_red_dark in XML, so no change needed -->
+
+</resources>

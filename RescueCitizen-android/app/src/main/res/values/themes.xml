@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.ResQ" parent="Theme.AppCompat.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/resq_primary</item>
+        <item name="colorPrimaryDark">@color/resq_primary_dark</item>
+        <item name="colorAccent">@color/resq_accent</item>
+
+        <!-- ✅ This will work now (no error) -->
+        <item name="android:colorBackground">@color/resq_bg_light</item>
+        <item name="android:textColorPrimary">@color/resq_text_light</item>
+    </style>
+
+</resources>
