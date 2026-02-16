@@ -1,0 +1,148 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>ResQ Admin Dashboard</title>
+
+  <!-- Bootstrap (UI) -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <!-- Leaflet (Map) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+  <style>
+    #map { height: 360px; border-radius: 12px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    pre { white-space: pre-wrap; }
+
+    /* ✅ make both bottom cards equal height nicely */
+    .card { border-radius: 14px; }
+    .scroll-panel { max-height: 320px; overflow: auto; }
+  </style>
+</head>
+
+<body class="bg-light">
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h3 class="mb-0">ResQ— Admin Dashboard</h3>
+      <div class="text-muted">Real-time Alert Monitoring</div>
+    </div>
+
+    <div class="d-flex gap-2 align-items-center">
+      <a href="/analytics.html" class="btn btn-outline-primary btn-sm">Go To Analytics Dashboard</a>
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <!-- Left column -->
+    <div class="col-lg-6">
+      <div class="card p-3">
+        <h5 class="mb-2">Live Disaster Alert</h5>
+        <div class="d-flex gap-3 align-items-center mb-2">
+          <div class="fs-4"><span id="count5">0</span> <span class="text-muted fs-6">Alert / 24h</span></div>
+          <div class="text-muted">Latest: <span id="latestTime">-</span></div>
+        </div>
+        <canvas id="chart" height="140"></canvas>
+      </div>
+
+      <div class="card p-3 mt-3">
+        <h5 class="mb-2">Current Alert</h5>
+        <pre id="currentAlert" class="mono mb-2">None</pre>
+        <div class="d-flex gap-2">
+          <button id="btnClearAlert" class="btn btn-outline-secondary btn-sm">Clear Alert</button>
+        </div>
+      </div>
+
+      <div class="card p-3 mt-3">
+        <h5 class="mb-2">Publish Alert</h5>
+        <input id="alertMsg" class="form-control mb-2" placeholder="Type alert message to citizens"/>
+        <div class="d-flex gap-2 align-items-center mt-2">
+          <button id="btnPublishAlert" class="btn btn-danger">Publish</button>
+        </div>
+      </div>
+
+      <!-- ✅ Update Case Status card (form only, no recent list inside) -->
+      <div class="card p-3 mt-3">
+        <h5 class="mb-2">Update Case Status</h5>
+
+        <div class="row g-2">
+          <div class="col-md-6">
+            <input id="caseId" class="form-control" placeholder="caseId (from SOS feed)"/>
+          </div>
+
+          <div class="col-md-6">
+            <select id="caseStatus" class="form-select">
+              <option value="IN_PROGRESS">IN_PROGRESS</option>
+              <option value="RESOLVED">RESOLVED</option>
+            </select>
+          </div>
+
+          <div class="col-md-6">
+            <select id="caseSeverity" class="form-select" disabled>
+              <option value="1">1 (Low)</option>
+              <option value="2">2</option>
+              <option value="3" selected>3 (Medium)</option>
+              <option value="4">4</option>
+              <option value="5">5 (High)</option>
+            </select>
+            <div class="text-muted small mt-1">
+              Final severity is required when RESOLVED.
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <input id="caseNote" class="form-control" placeholder="Note (optional)"/>
+          </div>
+        </div>
+
+        <button id="btnUpdateCase" class="btn btn-primary mt-2">Update</button>
+      </div>
+    </div>
+
+    <!-- Right column -->
+    <div class="col-lg-6">
+      <div class="card p-3">
+        <h5 class="mb-2">Affected Region Map</h5>
+        <div id="map"></div>
+      </div>
+
+      <div class="card p-3 mt-3">
+        <h5 class="mb-2">Live Incoming Alert</h5>
+        <div id="sosFeed" style="max-height: 300px; overflow:auto;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ✅ NEW: Bottom row aligned (Recent Case Updates + Recent Alerts) -->
+  <div class="row g-3 mt-1 align-items-stretch">
+    <div class="col-lg-6 d-flex">
+      <div class="card p-3 w-100 h-100">
+        <h5 class="mb-2">Recent Case Updates</h5>
+        <div id="caseUpdates" class="small scroll-panel"></div>
+      </div>
+    </div>
+
+    <div class="col-lg-6 d-flex">
+      <div class="card p-3 w-100 h-100">
+        <h5 class="mb-2">Recent Alerts</h5>
+        <div id="alertsList" class="scroll-panel"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Socket.IO (served by Node) -->
+<script src="/socket.io/socket.io.js"></script>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+<!-- Leaflet -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script src="app.js"></script>
+</body>
+</html>

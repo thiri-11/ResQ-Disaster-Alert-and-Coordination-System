@@ -1,0 +1,236 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>ResQ Analytics Dashboard</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    :root{
+      --card-radius: 16px;
+      --card-border: rgba(0,0,0,.10);
+    }
+
+    body { background: #f6f7fb; }
+
+    .muted { color: #6c757d; }
+    .kpi { font-size: 1.7rem; font-weight: 800; letter-spacing: -0.3px; }
+
+    .card{
+      border-radius: var(--card-radius);
+      border: 1px solid var(--card-border);
+      box-shadow: 0 1px 0 rgba(0,0,0,.03);
+    }
+
+    .card-title-row{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    /* unified chart sizing */
+    .chart-wrap{ position: relative; width: 100%; }
+    .chart-lg{ height: 320px; } /* Alerts + Types same height */
+    .chart-sm{ height: 260px; } /* Pie slightly smaller */
+
+    /* performance metric boxes */
+    .metric-box{
+      border: 1px solid rgba(0,0,0,.08);
+      border-radius: 14px;
+      background: #fff;
+    }
+    .metric-label{ font-size: .85rem; color:#6c757d; }
+    .metric-sub{ font-size: .85rem; color:#6c757d; margin-top: 2px; }
+
+    /* nicer x-axis labels visibility */
+    canvas{ display:block; }
+  </style>
+</head>
+
+<body>
+<div class="container py-4">
+
+  <!-- Header -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+      <h3 class="mb-0">ResQ — Analytics Dashboard</h3>
+      <div class="muted">Alert & Response Analysis (Yangon-Hlaing)</div>
+    </div>
+
+    <div class="d-flex gap-2 align-items-center">
+      <select id="rangeDays" class="form-select form-select-sm" style="width: 170px;">
+        <option value="1">Last 24 hours</option>
+        <option value="7" selected>Last 7 days</option>
+        <option value="30">Last 30 days</option>
+      </select>
+      <a href="/" class="btn btn-outline-secondary btn-sm">Back to Admin Dashboard</a>
+    </div>
+  </div>
+
+  <!-- KPI Row -->
+  <div class="row g-3 mb-3">
+    <div class="col-lg-3 d-flex">
+      <div class="card p-3 w-100">
+        <div class="muted">Total Alerts</div>
+        <div class="kpi" id="kpiTotal">0</div>
+        <div class="muted small" id="kpiDays1">range: last 7 day(s)</div>
+      </div>
+    </div>
+
+    <div class="col-lg-3 d-flex">
+      <div class="card p-3 w-100">
+        <div class="muted">Active Cases</div>
+        <div class="kpi" id="kpiActive">0</div>
+        <div class="muted small">IN_PROGRESS</div>
+      </div>
+    </div>
+
+    <div class="col-lg-3 d-flex">
+      <div class="card p-3 w-100">
+        <div class="muted">Resolved Cases</div>
+        <div class="kpi" id="kpiResolved">0</div>
+        <div class="muted small">RESOLVED</div>
+      </div>
+    </div>
+
+    <div class="col-lg-3 d-flex">
+      <div class="card p-3 w-100">
+        <div class="muted">Avg Response</div>
+        <div class="kpi">
+          <span id="kpiResp">0.0</span>
+          <span class="muted fs-6">min</span>
+        </div>
+        <div class="muted small" id="kpiRespSample">sample: 0</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts Row -->
+  <div class="row g-3 align-items-stretch">
+
+    <!-- Alerts Over Time -->
+    <div class="col-lg-8 d-flex">
+      <div class="card p-3 w-100 h-100">
+        <div class="card-title-row">
+          <h5 class="mb-0">Alerts Over Time</h5>
+          <div class="muted small">Myanmar time (GMT+6:30)</div>
+        </div>
+        <div class="chart-wrap chart-lg">
+          <canvas id="chartTrend"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Disaster Types -->
+    <div class="col-lg-4 d-flex">
+      <div class="card p-3 w-100 h-100">
+        <div class="card-title-row">
+          <h5 class="mb-0">Disaster Types</h5>
+          <div class="muted small">Last selected range</div>
+        </div>
+        <div class="chart-wrap chart-lg">
+          <canvas id="chartTypes"></canvas>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Performance + Pie Row -->
+  <div class="row g-3 mt-1 align-items-stretch">
+
+    <!-- Response Performance (bigger) -->
+    <div class="col-lg-7 d-flex">
+      <div class="card p-3 w-100 h-100">
+        <div class="card-title-row">
+          <h5 class="mb-0">Response Performance</h5>
+        </div>
+
+        <div class="row g-2">
+          <div class="col-6">
+            <div class="metric-box p-3 h-100">
+              <div class="metric-label">Median (Typical)</div>
+              <div class="kpi"><span id="slaMedian">-</span> <span class="muted fs-6">min</span></div>
+              <div class="metric-sub">50% of cases are faster</div>
+            </div>
+          </div>
+
+          <div class="col-6">
+            <div class="metric-box p-3 h-100">
+              <div class="metric-label">P90 (Slow cases)</div>
+              <div class="kpi"><span id="slaP90">-</span> <span class="muted fs-6">min</span></div>
+              <div class="metric-sub">90% done within this time</div>
+            </div>
+          </div>
+
+          <div class="col-6">
+            <div class="metric-box p-3 h-100">
+              <div class="metric-label">≤ 10 min</div>
+              <div class="kpi"><span id="slaWithin10">-</span> <span class="muted fs-6">%</span></div>
+              <div class="metric-sub">Target compliance</div>
+            </div>
+          </div>
+
+          <div class="col-6">
+            <div class="metric-box p-3 h-100">
+              <div class="metric-label">Sample</div>
+              <div class="kpi" id="slaSample">-</div>
+              <div class="metric-sub">Number of measured cases</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pie (smaller) -->
+    <div class="col-lg-5 d-flex">
+      <div class="card p-3 w-100 h-100">
+        <div class="card-title-row">
+          <h5 class="mb-0">Resolved Severity Distribution</h5>
+          <div class="muted small">Last RESOLVED per case</div>
+        </div>
+        <div class="chart-wrap chart-sm">
+          <canvas id="chartResolvedPie"></canvas>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Recent cases -->
+  <div class="row g-3 mt-1">
+    <div class="col-12">
+      <div class="card p-3">
+        <div class="card-title-row">
+          <h5 class="mb-0">Recent 15 cases</h5>
+          <div class="muted small">Latest status events</div>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead>
+              <tr>
+                <th>Time (MM)</th>
+                <th>Case</th>
+                <th>Type</th>
+                <th>Status</th>
+                <th>Severity</th>
+                <th>Lat/Lng</th>
+              </tr>
+            </thead>
+            <tbody id="recentTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="analytics.js"></script>
+</body>
+</html>
